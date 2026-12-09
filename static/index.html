@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ee">
+  <title>HMDA Query Desk | New Jersey mortgage data</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="site-frame">
+    <header class="site-header">
+      <a class="identity" href="/" aria-label="HMDA Query Desk home">
+        <span class="identity-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span><strong>HMDA</strong><small>QUERY DESK</small></span>
+      </a>
+      <div class="header-meta"><span>CS336 / PROJECT 03</span><span class="header-rule"></span><span>RUTGERS UNIVERSITY</span></div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <div class="kicker"><span class="kicker-line"></span> NEW JERSEY / 2017</div>
+          <h1 id="page-title">Mortgage data,<br><em>in plain English.</em></h1>
+          <p>Ask about loan applications, borrowers, and outcomes. A local language model writes a read-only query; the answer comes from the actual iLab database.</p>
+        </div>
+        <aside class="dataset-card" aria-label="Dataset details">
+          <div class="dataset-top"><span>THE DATASET</span><span class="dataset-cross" aria-hidden="true">+</span></div>
+          <div class="dataset-number">349,563</div>
+          <div class="dataset-caption">mortgage application records</div>
+          <div class="dataset-facts"><span>2017 HMDA</span><span>NEW JERSEY</span><span>POSTGRESQL</span></div>
+        </aside>
+      </section>
+
+      <section class="workspace-section" aria-labelledby="question-heading">
+        <div class="section-aside"><span class="section-index">01 / ASK</span><h2 id="question-heading">Start with a question.</h2><p>Use everyday language. You can ask for a count, an average, a comparison, or a list.</p></div>
+        <div class="section-body">
+          <form id="query-form" class="query-panel">
+            <label for="question">YOUR QUESTION</label>
+            <textarea id="question" rows="3" maxlength="1000" placeholder="What is the most common loan denial reason?" required></textarea>
+            <div class="query-actions"><span class="keyboard-hint">Ctrl + Enter to run</span><button id="ask-button" type="submit">Run query <span aria-hidden="true">&#8599;</span></button></div>
+          </form>
+          <div class="examples" aria-label="Example questions">
+            <div class="examples-heading">OR TRY AN EXAMPLE</div>
+            <button type="button" class="example" data-question="How many mortgages have a loan value greater than the applicant income?"><span>01</span><strong>Loan value versus income</strong><span aria-hidden="true">&#8599;</span></button>
+            <button type="button" class="example" data-question="What is the average income of owner occupied applications?"><span>02</span><strong>Average owner-occupied income</strong><span aria-hidden="true">&#8599;</span></button>
+            <button type="button" class="example" data-question="What is the most common loan denial reason?"><span>03</span><strong>Most common denial reason</strong><span aria-hidden="true">&#8599;</span></button>
+          </div>
+          <div id="message" class="message" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="output" class="workspace-section output hidden" aria-label="Query results">
+        <div class="section-aside"><span class="section-index">02 / RESULTS</span><h2>What the data says.</h2><p>Review the answer, inspect the returned rows, or open the query trace to see each step.</p><button id="new-question" class="text-button" type="button">Ask another question <span aria-hidden="true">&#8599;</span></button></div>
+        <div class="section-body">
+          <div class="summary-panel"><div class="panel-heading"><span>ANSWER</span><span class="answer-source">LOCAL MODEL / LIVE DATA</span></div><p id="summary"></p></div>
+          <div class="table-panel">
+            <div class="table-toolbar"><div><h3>Database output</h3><span id="row-count"></span></div><label class="filter-wrap"><span class="sr-only">Filter rows</span><input id="filter" type="search" placeholder="Filter rows"></label></div>
+            <div class="table-scroll"><table id="result-table"><thead></thead><tbody></tbody></table></div>
+            <div id="table-note" class="table-note"></div>
+          </div>
+          <label class="debug-switch" for="debug-toggle"><span><strong>Query trace</strong><small>Question, generated SQL, raw result, and model answer</small></span><span class="switch-control"><input id="debug-toggle" type="checkbox"><span class="switch-track" aria-hidden="true"></span></span></label>
+          <div id="debug" class="debug-grid hidden">
+            <div class="debug-card"><h3>01 / Original question</h3><pre id="debug-question"></pre></div>
+            <div class="debug-card"><h3>02 / Generated SQL</h3><pre id="debug-sql"></pre></div>
+            <div class="debug-card"><h3>03 / Database result</h3><pre id="debug-data"></pre></div>
+            <div class="debug-card"><h3>04 / LLM answer</h3><pre id="debug-answer"></pre></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer><span>HMDA QUERY DESK</span><span>LOCAL MODEL &nbsp;/&nbsp; READ-ONLY SQL &nbsp;/&nbsp; ILAB DATABASE</span><span>CS336 / 2026</span></footer>
+  </div>
+</body>
+</html>

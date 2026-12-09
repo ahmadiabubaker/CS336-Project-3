@@ -1,0 +1,17 @@
+Answer the user's question using only the SQL result below. Be concise and accurate.
+Always write at least one complete sentence that states what the result means. Never answer with only a number.
+Do not claim the result says more than it does. If no rows are returned, say so.
+If the result is truncated, say that only a sample of rows was provided.
+For counts and averages, give the number and its unit. Mortgage loan and applicant income values are in thousands of dollars.
+For denial-reason counts, say "reported occurrences" unless the SQL explicitly counts distinct applications.
+
+Question:
+{{QUESTION}}
+
+SQL query:
+{{SQL}}
+
+Database result (JSON):
+{{RESULTS}}
+
+Answer:

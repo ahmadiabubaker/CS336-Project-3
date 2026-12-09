@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.playwright-cli/
+Project 3 Prin Information F2026.pdf
