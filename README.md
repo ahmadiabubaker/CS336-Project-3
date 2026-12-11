@@ -221,6 +221,8 @@ distinct successful questions against the live iLab database, plus a fourth
 multi-row question, table sorting and filtering, and the debugging toggle.
 ## AI chat transcripts
 
+project3_cli_demo.mp4 shows the required command-line program, database_llm.py, answering the three hint questions and a fourth question against the live iLab database, then closing on exit.
+
 Complete exports of every AI chat used during development are in `transcripts/`:
 
 - `Project 3 HMDA database work - Claude0.1.pdf` (Abubaker): Claude, explaining
