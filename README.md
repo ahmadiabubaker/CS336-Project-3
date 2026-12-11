@@ -10,7 +10,7 @@ program and the optional extra-credit web interface.
 | Member | NetID | Project 3 contribution |
 | --- | --- | --- |
 | Abubaker Ahmadi | aa4095 | Built and debugged the main program with Claude (transcript 0.1): `database_llm.py`, `ilab_script.py` and the prompts; set up and checked the normalized database on iLab; ran live CLI and web questions; recorded the demo video; coordinated the repository. |
-| Ethan Rubinstein | er1027 | Used ChatGPT (transcript 0.4) to evaluate the project and plan and build the extra-credit web interface around the existing backend, switching from Streamlit to an HTML/CSS/JavaScript frontend. |
+| Ethan Rubinstein | er1027 | Used ChatGPT (transcript 0.4) to evaluate the project and plan and build the extra-credit web interface around the existing backend, switching from Streamlit to an HTML/CSS/JavaScript frontend. towards the end, ran the project on his own laptop and iLab account, fixed a crash in `ilab_script.py` on NULL one-column results, added a `NULLS LAST` rule to `prompt.txt` and a dollar-conversion example to `answer_prompt.txt`, added a test, and verified the hint questions with the local model.|
 | Sohaila S Elkhateeb | sse64 | Used Claude (transcript 0.3) to review `web_app.py` and the interface for the live demo, covering error handling, timeouts and UI polish. |
 | Mohammed D Khan | mdk193 | Used Google Gemini (transcript 0.5) to review the whole project end to end against the handout and rubric before submission. |
 
