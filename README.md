@@ -9,12 +9,12 @@ program and the optional extra-credit web interface.
 
 | Member | NetID | Project 3 contribution |
 | --- | --- | --- |
-| Abubaker Ahmadi | aa4095 | TODO: confirm contribution |
-| Ethan Rubinstein | er1027 | TODO: confirm contribution |
-| Sohaila S Elkhateeb | sse64 | TODO: confirm contribution |
-| Mohammed D Khan | mdk193 | TODO: confirm contribution |
+| Abubaker Ahmadi | aa4095 | Set up and checked the normalized database on iLab; ran live CLI and web questions; reviewed results and UI; coordinated the repository. |
+| Ethan Rubinstein | er1027 | Awaiting Ethan's description of his Project 3 work. |
+| Sohaila S Elkhateeb | sse64 | Awaiting Sohaila's description of her Project 3 work. |
+| Mohammed D Khan | mdk193 | Awaiting Mohammed's description of his Project 3 work. |
 
-Complete the contribution column with each person's actual work before submission.
+Replace the three pending entries with each member's actual work before submission.
 
 ## What each file does
 
@@ -30,12 +30,13 @@ Complete the contribution column with each person's actual work before submissio
   database can be recreated. They came from our Project 2 submission.
 - `transcripts/`: runtime local-model chats and development chat transcripts.
 
-The Project 3 implementation was developed with OpenAI Codex assistance.
-The complete development conversation must be included in `transcripts/`.
+ChatGPT's Codex coding agent assisted with implementation and debugging of the
+Python code, prompts, and web interface. The project decisions and live database checks are
+documented below. The original development conversation is in `transcripts/`.
 
 ## Prerequisites
 
-- Python 3.10 or newer on the local computer and Python 3 on iLab.
+- Python 3.10 or newer on both the local computer and iLab.
 - Ollama running locally with the **3B** model `qwen2.5-coder:3b`. The app
   checks model parameter count and refuses any model above 4B.
 - `psql` available on iLab and either the normalized Project 2 tables or the
@@ -49,11 +50,14 @@ The local model choice is documented at the [Ollama model page](https://ollama.c
 
 ## Setup on Windows
 
-Run these commands from the `Project 3` folder in PowerShell:
+First install Ollama using its [official Windows installer](https://ollama.com/download/windows)
+and start the Ollama app. Then run these commands from the `Project 3` folder
+in PowerShell:
 
 ```powershell
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+ollama --version
 ollama pull qwen2.5-coder:3b
 ```
 
@@ -71,12 +75,21 @@ SELECT count(*) AS preliminary_rows FROM preliminary;
 \dt
 ```
 
-If that count is **349563**, keep the source table and upload only the Project 2
+If that count is **349563**, keep the source table. Upload the Project 2
 normalization scripts from a separate PowerShell window on your computer:
 
 ```powershell
 ssh aa4095@ilab.cs.rutgers.edu "mkdir -p ~/cs336-project3"
 scp .\db\02_normalize_names.sql .\db\03_normalize_full.sql .\db\run_normalization.sql aa4095@ilab.cs.rutgers.edu:~/cs336-project3/
+```
+
+If `preliminary` is absent, first upload the Project 1 loader and original CSV
+to that same iLab directory. The CSV is not included in this repository. In
+this workspace its path is one directory above `Project 3`; use the location
+of your own original CSV if yours is elsewhere:
+
+```powershell
+scp .\db\01_load_preliminary.sql ..\hmda_2017_nj_all-records_labels.csv aa4095@ilab.cs.rutgers.edu:~/cs336-project3/
 ```
 
 Back in the iLab shell, leave `psql` with `\q` if needed, then start it from the
@@ -87,7 +100,13 @@ cd ~/cs336-project3
 postgres
 ```
 
-At the `aa4095=>` prompt:
+If `preliminary` was absent, run this **once** at the `aa4095=>` prompt:
+
+```sql
+\i 01_load_preliminary.sql
+```
+
+Then, whether the source table was already present or was just loaded, run:
 
 ```sql
 \i run_normalization.sql
@@ -96,9 +115,8 @@ SELECT count(*) AS locations FROM location;
 ```
 
 Expect **349563 applications** and **2135 locations**. The normalization may
-take several minutes. If `preliminary` is absent, load it with the Project 1
-script and original CSV first; only then run this section. Avoid reloading the
-large CSV when `preliminary` already has all 349563 rows.
+take several minutes. Do not rerun the preliminary loader when the source table
+already has all 349563 rows; the loader recreates that table.
 
 Upload the iLab script to the **same account that owns the normalized database**:
 
@@ -147,14 +165,18 @@ If port 8765 is unavailable, add `--port 8766` and open that port instead.
 ## How it works and checks
 
 The local model sees the final 24-table Project 2 schema and a few code values.
-The source covers New Jersey in 2017. Questions about available years list the
-year values; broad requests to show records use a 20-row preview.
-The program extracts one SQL query without another model call. Both the local
+The source covers New Jersey in 2017. The prompt asks the model to list the
+available years when asked and to limit broad record requests to a 20-row
+preview. The database caps other results at 201 rows and returns at most 200,
+with an indicator if more rows exist. Very wide results may still need a
+narrower query.
+The program extracts SQL from a model response without another model call. Both the local
 program and iLab script validate that it is a single `SELECT` (or a `WITH` query
 that leads to `SELECT`). On iLab, `psql` runs with a read-only transaction
-default and a 15-second statement timeout. Query output is capped for display
-at 200 rows; the summary prompt sees at most the first 30. A truncated result
-is labeled as such. Generated SQL that fails is retried once with the error.
+default and a 15-second statement timeout. The summary prompt sees at most the
+first 30 rows. A truncated result is labeled as such; its exact total is
+unknown unless the SQL computes a count. Generated SQL that fails is retried
+once with the error.
 
 Run the included logic tests locally:
 
@@ -175,17 +197,39 @@ Run the included logic tests locally:
 - **Interesting:** Loan amount and applicant income are both stored in thousands
   of dollars, so the suggested comparison query can compare them directly.
 
+## Design decisions and verification
+
+- The application uses the normalized Project 2 database rather than a new
+  dataset. On `aa4095`'s iLab account, we checked 349563 application rows and
+  2135 location rows after loading the normalization scripts.
+- We ran the CLI and web interface against iLab, inspected the generated SQL,
+  and checked answers for denial reasons, loan amount versus income, and
+  owner-occupied applicant income.
+- A broad question about available years initially generated `SELECT * FROM
+  application` and hit the output limit. We revised the SQL prompt so a year
+  availability question lists distinct years and a broad request for records
+  returns a bounded preview.
+- The extra-credit interface was revised after review. `static/index.html`,
+  `static/style.css`, and `static/app.js` provide the question form, example
+  questions, responsive result layout, sortable/filterable table, and query
+  trace. We checked the layout at desktop and phone widths and recorded a live
+  database demo.
+
 ## Submission and demo
 
 The extra-credit frontend is included. `project3_demo.mp4` records three
 distinct successful questions against the live iLab database, plus a fourth
 multi-row question, table sorting and filtering, and the debugging toggle.
 Include the Python files, prompts, `db/` SQL scripts, video, this README, and
-**complete transcripts of every AI chat used during development**. Runtime
-Ollama prompts and replies append to `transcripts/runtime_chat.jsonl`; development
-chats with online assistants, including this conversation, must be exported
-separately and added to `transcripts/` before submission. Do not treat the
-runtime log as a substitute for those development transcripts.
+**complete transcripts of every AI chat used during development**. The edited
+excerpt of this ChatGPT (Codex coding agent) Project 3 conversation is saved in
+`transcripts/project3_chatgpt_chat.md`; a complete export is still needed if
+the submission requires the full chat. Runtime Ollama prompts and replies
+append to `transcripts/runtime_chat.jsonl`. Three
+later AI-agent development exchanges are saved as `transcripts/chat_1.md`,
+`chat_2.md`, and `chat_3.md`. Add
+complete exports of any separate AI chats used by teammates. Refresh this
+transcript if development continues after its recorded last timestamp.
 Do not include the local `.venv/`, `__pycache__/`, browser test artifacts, or
 the assignment handout PDF in the submission archive.
 

@@ -185,7 +185,11 @@ class Project3Engine:
                     raise RuntimeError(f"Could not run a valid query: {failure}") from exc
         visible = result["rows"][:30]
         payload = json.dumps({"columns": result["columns"], "rows": visible,
-                              "total_rows": result["row_count"],
+                              "rows_provided": len(visible),
+                              "returned_rows": result["row_count"],
+                              "total_rows": None if result["truncated"] else result["row_count"],
+                              "sampled_for_answer": (result["truncated"] or
+                                                     len(visible) < result["row_count"]),
                               "truncated": result["truncated"]}, ensure_ascii=False)
         answer_prompt = (self.answer_template.replace("{{QUESTION}}", question)
                          .replace("{{SQL}}", sql).replace("{{RESULTS}}", payload))
@@ -264,7 +268,7 @@ def main() -> int:
             print(format_table(answer["columns"], answer["rows"]))
             count = answer["row_count"]
             print(f"({count} {'row' if count == 1 else 'rows'}" +
-                  (", showing first 200" if answer["truncated"] else "") + ")")
+                  (f", showing first {len(answer['rows'])}" if answer["truncated"] else "") + ")")
             print("\nAnswer:", answer["summary"])
     finally:
         engine.close()

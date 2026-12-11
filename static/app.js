@@ -1,6 +1,7 @@
 const form = document.querySelector('#query-form');
 const question = document.querySelector('#question');
 const askButton = document.querySelector('#ask-button');
+const newQuestionButton = document.querySelector('#new-question');
 const output = document.querySelector('#output');
 const message = document.querySelector('#message');
 const table = document.querySelector('#result-table');
@@ -9,13 +10,14 @@ const debugToggle = document.querySelector('#debug-toggle');
 let data = null;
 let sortColumn = -1;
 let sortDirection = 1;
+let isSubmitting = false;
 
 function setMessage(text, loading = false) {
   message.textContent = text;
   message.classList.toggle('loading', loading);
 }
 
-function displayTable() {
+function displayTable(restoreSortFocus = -1) {
   if (!data) return;
   const thead = table.querySelector('thead');
   const tbody = table.querySelector('tbody');
@@ -26,11 +28,13 @@ function displayTable() {
     const th = document.createElement('th');
     th.textContent = column + (sortColumn === index ? (sortDirection > 0 ? ' ↑' : ' ↓') : ' ↕');
     th.tabIndex = 0;
-    th.addEventListener('click', () => { sortDirection = sortColumn === index ? -sortDirection : 1; sortColumn = index; displayTable(); });
+    if (sortColumn === index) th.setAttribute('aria-sort', sortDirection > 0 ? 'ascending' : 'descending');
+    th.addEventListener('click', () => { sortDirection = sortColumn === index ? -sortDirection : 1; sortColumn = index; displayTable(index); });
     th.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); th.click(); } });
     header.appendChild(th);
   });
   thead.appendChild(header);
+  if (restoreSortFocus >= 0) thead.querySelectorAll('th')[restoreSortFocus]?.focus({preventScroll: true});
   const needle = filter.value.trim().toLowerCase();
   const rows = data.rows.filter(row => row.some(value => String(value).toLowerCase().includes(needle)));
   if (sortColumn >= 0) rows.sort((a, b) => {
@@ -45,9 +49,11 @@ function displayTable() {
     row.forEach(value => { const td = document.createElement('td'); td.textContent = value === '' ? '—' : value; tr.appendChild(td); });
     tbody.appendChild(tr);
   });
-  document.querySelector('#row-count').textContent = `${rows.length} visible of ${data.row_count} returned`;
+  document.querySelector('#row-count').textContent = data.truncated
+    ? `${rows.length} visible of ${data.row_count} shown; more rows exist`
+    : `${rows.length} visible of ${data.row_count} returned`;
   document.querySelector('#table-note').textContent = data.truncated
-    ? 'Showing the first 200 rows. Ask a narrower question to see the rest.'
+    ? `Showing the first ${data.row_count} rows. Ask a narrower question to see the rest.`
     : (rows.length === 0 ? 'No matching rows.' : 'Click a column heading to sort.');
 }
 
@@ -63,15 +69,17 @@ function showResult(result) {
   document.querySelector('#debug-answer').textContent = result.raw_model_answer;
   displayTable();
   output.classList.remove('hidden');
+  document.querySelector('#results-heading').focus({preventScroll: true});
   output.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const text = question.value.trim();
-  if (!text) return;
+  if (!text || isSubmitting) return;
+  isSubmitting = true;
   askButton.disabled = true;
-  output.classList.add('hidden');
+  newQuestionButton.disabled = true;
   setMessage('Generating SQL, querying iLab, and preparing the answer…', true);
   try {
     const response = await fetch('/api/query', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question: text})});
@@ -83,12 +91,14 @@ form.addEventListener('submit', async event => {
   } catch (error) {
     setMessage(error.message);
   } finally {
+    isSubmitting = false;
     askButton.disabled = false;
+    newQuestionButton.disabled = false;
   }
 });
 
 question.addEventListener('keydown', event => { if (event.key === 'Enter' && event.ctrlKey) form.requestSubmit(); });
 document.querySelectorAll('.example').forEach(button => button.addEventListener('click', () => { question.value = button.dataset.question; question.focus(); }));
-document.querySelector('#new-question').addEventListener('click', () => { output.classList.add('hidden'); question.value = ''; question.focus(); window.scrollTo({top: 0, behavior: 'smooth'}); });
-filter.addEventListener('input', displayTable);
+newQuestionButton.addEventListener('click', () => { output.classList.add('hidden'); question.value = ''; question.focus(); window.scrollTo({top: 0, behavior: 'smooth'}); });
+filter.addEventListener('input', () => displayTable());
 debugToggle.addEventListener('change', () => document.querySelector('#debug').classList.toggle('hidden', !debugToggle.checked));

@@ -99,6 +99,11 @@ def validate_select(sql: str) -> str:
 def run_query(sql: str, max_rows: int = 200, database: str | None = None,
               host: str | None = None) -> dict:
     sql = validate_select(sql)
+    if not isinstance(max_rows, int) or isinstance(max_rows, bool) or max_rows < 1:
+        raise ValueError("max_rows must be a positive integer")
+    # Fetch one extra row to detect truncation. The newline before the closing
+    # parenthesis keeps a trailing SQL -- comment from swallowing the wrapper.
+    limited_sql = f"SELECT * FROM (\n{sql}\n) AS ilab_query LIMIT {max_rows + 1}"
     env = os.environ.copy()
     env["PGOPTIONS"] = (env.get("PGOPTIONS", "") +
                         " -c default_transaction_read_only=on -c statement_timeout=15000").strip()
@@ -107,7 +112,7 @@ def run_query(sql: str, max_rows: int = 200, database: str | None = None,
         env["PGDATABASE"] = database
     env["PGHOST"] = host or env.get("PGHOST") or "postgres.cs.rutgers.edu"
     command = ["psql", "-X", "-w", "--csv", "-P", "footer=off",
-               "-v", "ON_ERROR_STOP=1", "-c", sql]
+               "-v", "ON_ERROR_STOP=1", "-c", limited_sql]
     try:
         result = subprocess.run(command, capture_output=True, text=True,
                                 encoding="utf-8", env=env, timeout=25,
@@ -123,16 +128,19 @@ def run_query(sql: str, max_rows: int = 200, database: str | None = None,
     rows = list(csv.reader(io.StringIO(result.stdout)))
     if not rows:
         raise RuntimeError("The query returned no result columns")
+    returned_rows = rows[1:]
+    truncated = len(returned_rows) > max_rows
+    visible_rows = returned_rows[:max_rows]
     return {
         "columns": rows[0],
-        "rows": rows[1 : max_rows + 1],
-        "row_count": len(rows) - 1,
-        "truncated": len(rows) - 1 > max_rows,
+        "rows": visible_rows,
+        "row_count": len(visible_rows),
+        "truncated": truncated,
     }
 
 
 def format_table(columns: list[str], rows: list[list[str]]) -> str:
-    widths = [min(48, max(len(str(c)), *(len(str(row[i])) for row in rows)))
+    widths = [min(48, max([len(str(c)), *(len(str(row[i])) for row in rows)]))
               for i, c in enumerate(columns)]
 
     def line(values: list[str]) -> str:
@@ -160,7 +168,7 @@ def main() -> int:
     else:
         print(format_table(result["columns"], result["rows"]))
         if result["truncated"]:
-            print(f"Showing 200 of {result['row_count']} rows")
+            print(f"(more than {result['row_count']} rows; showing the first {result['row_count']})")
         else:
             count = result["row_count"]
             print(f"({count} {'row' if count == 1 else 'rows'})")

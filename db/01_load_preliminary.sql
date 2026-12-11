@@ -1,8 +1,9 @@
--- load_preliminary.sql
+-- 01_load_preliminary.sql
 -- Written with the help of Claude (Anthropic), an AI assistant (AI use is
 -- permitted for this assignment); reviewed, run, and verified by our team on iLab.
 -- Creates the table Preliminary and loads the 2017 New Jersey HMDA CSV into it.
--- Run from psql in the folder that contains the CSV:   \i load_preliminary.sql
+-- Run from psql in the folder that contains the original CSV:
+--   \i 01_load_preliminary.sql
 --
 -- Approach: every column is first created as TEXT so the CSV loads with no
 -- parsing errors; then each column is cast to its correct type.

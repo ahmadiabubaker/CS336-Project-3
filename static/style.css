@@ -72,6 +72,7 @@ textarea::placeholder { color: #a2aaa4; }
 .output { scroll-margin-top: 25px; padding-bottom: 92px; }
 .text-button { display: inline-flex; align-items: center; gap: 23px; margin-top: 24px; padding: 0 0 6px; border: 0; border-bottom: 1px solid #a9523c; background: none; color: #a94734; font-size: 12px; font-weight: 700; }
 .text-button:hover { color: #7d2e22; }
+.text-button:disabled { opacity: .45; cursor: wait; }
 .summary-panel { padding: 24px 29px 28px; border: 1px solid #273335; background: #273335; color: #fcfbf6; }
 .panel-heading { display: flex; justify-content: space-between; gap: 10px; color: #f0ad92; }
 .answer-source { color: #aebdb8; font-size: 9px; }

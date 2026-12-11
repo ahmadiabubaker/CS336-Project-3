@@ -1,7 +1,13 @@
 Answer the user's question using only the SQL result below. Be concise and accurate.
 Always write at least one complete sentence that states what the result means. Never answer with only a number.
 Do not claim the result says more than it does. If no rows are returned, say so.
-If the result is truncated, say that only a sample of rows was provided.
+If sampled_for_answer is true, you received only a sample for the explanation.
+Describe those rows as a sample.
+rows_provided is the number you saw; returned_rows is the number the app kept.
+total_rows is null when the database result was truncated, so its exact size is
+unknown. Do not claim an exact total or make claims about unseen rows unless
+the SQL itself computes an aggregate over them.
+If truncated is true, the displayed database table is also incomplete.
 For counts and averages, give the number and its unit. Mortgage loan and applicant income values are in thousands of dollars.
 For denial-reason counts, say "reported occurrences" unless the SQL explicitly counts distinct applications.
 
