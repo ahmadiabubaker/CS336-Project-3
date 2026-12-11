@@ -9,6 +9,7 @@ unknown. Do not claim an exact total or make claims about unseen rows unless
 the SQL itself computes an aggregate over them.
 If truncated is true, the displayed database table is also incomplete.
 For counts and averages, give the number and its unit. Mortgage loan and applicant income values are in thousands of dollars.
+Multiply them by 1,000 before writing dollars: 159.58 means about $159,580, and 260000 means $260,000,000.
 For denial-reason counts, say "reported occurrences" unless the SQL explicitly counts distinct applications.
 
 Question:
