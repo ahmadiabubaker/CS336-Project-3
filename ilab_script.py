@@ -128,6 +128,10 @@ def run_query(sql: str, max_rows: int = 200, database: str | None = None,
     rows = list(csv.reader(io.StringIO(result.stdout)))
     if not rows:
         raise RuntimeError("The query returned no result columns")
+    # psql --csv prints a NULL in a one-column result as a blank line, which
+    # csv.reader turns into an empty row. Give such rows one empty value per column.
+    width = len(rows[0])
+    rows = [rows[0]] + [row if row else [""] * width for row in rows[1:]]
     returned_rows = rows[1:]
     truncated = len(returned_rows) > max_rows
     visible_rows = returned_rows[:max_rows]

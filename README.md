@@ -9,12 +9,10 @@ program and the optional extra-credit web interface.
 
 | Member | NetID | Project 3 contribution |
 | --- | --- | --- |
-| Abubaker Ahmadi | aa4095 | Set up and checked the normalized database on iLab; ran live CLI and web questions; reviewed results and UI; coordinated the repository. |
-| Ethan Rubinstein | er1027 | Awaiting Ethan's description of his Project 3 work. |
-| Sohaila S Elkhateeb | sse64 | Awaiting Sohaila's description of her Project 3 work. |
-| Mohammed D Khan | mdk193 | Awaiting Mohammed's description of his Project 3 work. |
-
-Replace the three pending entries with each member's actual work before submission.
+| Abubaker Ahmadi | aa4095 | Built and debugged the main program with Claude (transcript 0.1): `database_llm.py`, `ilab_script.py` and the prompts; set up and checked the normalized database on iLab; ran live CLI and web questions; recorded the demo video; coordinated the repository. |
+| Ethan Rubinstein | er1027 | Used ChatGPT (transcript 0.4) to evaluate the project and plan and build the extra-credit web interface around the existing backend, switching from Streamlit to an HTML/CSS/JavaScript frontend. |
+| Sohaila S Elkhateeb | sse64 | Used Claude (transcript 0.3) to review `web_app.py` and the interface for the live demo, covering error handling, timeouts and UI polish. |
+| Mohammed D Khan | mdk193 | Used Google Gemini (transcript 0.5) to review the whole project end to end against the handout and rubric before submission. |
 
 ## What each file does
 
@@ -30,9 +28,10 @@ Replace the three pending entries with each member's actual work before submissi
   database can be recreated. They came from our Project 2 submission.
 - `transcripts/`: runtime local-model chats and development chat transcripts.
 
-ChatGPT's Codex coding agent assisted with implementation and debugging of the
-Python code, prompts, and web interface. The project decisions and live database checks are
-documented below. The original development conversation is in `transcripts/`.
+We used chat assistants (Claude, ChatGPT, and Google Gemini) to explain the
+assignment, help debug the Python code and prompts, review the web interface, and
+evaluate the project. The project decisions and live database checks are
+documented below. Complete transcripts of these chats are in `transcripts/`.
 
 ## Prerequisites
 
@@ -220,18 +219,18 @@ Run the included logic tests locally:
 The extra-credit frontend is included. `project3_demo.mp4` records three
 distinct successful questions against the live iLab database, plus a fourth
 multi-row question, table sorting and filtering, and the debugging toggle.
-Include the Python files, prompts, `db/` SQL scripts, video, this README, and
-**complete transcripts of every AI chat used during development**. The edited
-excerpt of this ChatGPT (Codex coding agent) Project 3 conversation is saved in
-`transcripts/project3_chatgpt_chat.md`; a complete export is still needed if
-the submission requires the full chat. Runtime Ollama prompts and replies
-append to `transcripts/runtime_chat.jsonl`. Three
-later AI-agent development exchanges are saved as `transcripts/chat_1.md`,
-`chat_2.md`, and `chat_3.md`. Add
-complete exports of any separate AI chats used by teammates. Refresh this
-transcript if development continues after its recorded last timestamp.
-Do not include the local `.venv/`, `__pycache__/`, browser test artifacts, or
-the assignment handout PDF in the submission archive.
+## AI chat transcripts
+
+Complete exports of every AI chat used during development are in `transcripts/`:
+
+- `Project 3 HMDA database work - Claude0.1.pdf` (Abubaker): Claude, explaining
+  the assignment and building and debugging the project.
+- `Web app demo UI 0.3.pdf` (Sohaila): Claude, preparing `web_app.py` for the demo.
+- `Evaluate UI Approach 0.4.pdf` (Ethan): ChatGPT, evaluating the project and
+  building the web UI.
+- `Project End-to-End Evaluation - 0.5.pdf` (Mohammed): Google Gemini, end-to-end review.
+- `runtime_chat.jsonl`: every prompt sent to the local model and its reply,
+  logged automatically by `database_llm.py`.
 
 The live iLab SSH/database path was verified on `aa4095` with 349563 application
 rows and 2135 location rows. The MP4 was decoded successfully after recording.

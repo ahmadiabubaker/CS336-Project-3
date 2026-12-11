@@ -11,6 +11,7 @@ Never return the entire application table or use SELECT * FROM application.
 Use JOINs to obtain labels from code tables. Aggregate when the question asks for a count, average, or most common value.
 loan_amount_000s and applicant_income_000s use the same unit: thousands of dollars.
 Ignore NULL values when a comparison requires both numbers. Do not invent missing data.
+When you use ORDER BY ... DESC to find the largest values, add NULLS LAST.
 The table of applications is named application. A denial reason is stored in application_denial_reason, not in application.
 loan_purpose identifies home purchase or refinancing; loan_type identifies conventional, FHA, VA, and similar financing types. Do not confuse them.
 action_taken identifies outcomes: 1 means originated and 3 means denied. Use action_taken for counts or percentages of denied/originated applications; the denial-reason join table can have multiple rows per application.
@@ -61,6 +62,8 @@ Example question: What percentage of all applications were denied?
 Example SQL: SELECT 100.0 * count(*) FILTER (WHERE action_taken = 3) / nullif(count(*), 0) AS denied_percent FROM application;
 Example question: How many originated home purchase applications were in Bergen County?
 Example SQL: SELECT count(*) AS application_count FROM application AS a JOIN location AS l USING (location_id) JOIN county AS c ON c.state_code = l.state_code AND c.county_code = l.county_code WHERE a.action_taken = 1 AND a.loan_purpose = 1 AND c.county_name ILIKE '%Bergen%';
+Example question: What is the largest loan amount?
+Example SQL: SELECT loan_amount_000s AS largest_loan_000s FROM application ORDER BY loan_amount_000s DESC NULLS LAST LIMIT 1;
 Example question: Which years are available?
 Example SQL: SELECT DISTINCT as_of_year FROM application ORDER BY as_of_year;
 Example question: Show me the data.

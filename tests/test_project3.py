@@ -43,6 +43,14 @@ class SQLTests(unittest.TestCase):
                          "SELECT * FROM (\nSELECT name, count FROM example\n) AS ilab_query LIMIT 2")
 
     @patch("ilab_script.subprocess.run")
+    def test_ilab_single_column_null(self, run):
+        run.return_value.returncode = 0
+        run.return_value.stdout = "largest_loan\n\n1500\n"
+        result = run_query("SELECT loan_amount_000s AS largest_loan FROM application")
+        self.assertEqual(result["rows"], [[""], ["1500"]])
+        self.assertIn("1500", format_table(result["columns"], result["rows"]))
+
+    @patch("ilab_script.subprocess.run")
     def test_ilab_empty_result_and_trailing_comment(self, run):
         run.return_value.returncode = 0
         run.return_value.stdout = "application_id\n"
